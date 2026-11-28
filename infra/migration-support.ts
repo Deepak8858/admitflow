@@ -4,6 +4,7 @@ import { Pool, type PoolClient } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { readMigrationFiles } from "drizzle-orm/migrator";
+import { validDatabaseUrl } from "../src/lib/runtime-validation.mjs";
 
 export class MigrationError extends Error {}
 export interface MigrationEntry { tag: string; when: number; sha256: string; statements: number }
@@ -34,6 +35,7 @@ export function unpooledDatabaseUrl(env: Readonly<Record<string, string | undefi
   try { url = new URL(env.DATABASE_URL_UNPOOLED); } catch { throw new MigrationError("DATABASE_URL_UNPOOLED must be a PostgreSQL connection URL."); }
   if (!["postgres:", "postgresql:"].includes(url.protocol)) throw new MigrationError("DATABASE_URL_UNPOOLED must use postgres:// or postgresql://.");
   if (/-pooler(?:\.|$)/i.test(url.hostname)) throw new MigrationError("DATABASE_URL_UNPOOLED points to a Neon pooler; use the direct endpoint.");
+  if (!validDatabaseUrl(env.DATABASE_URL_UNPOOLED, true)) throw new MigrationError("DATABASE_URL_UNPOOLED must include a valid PostgreSQL host and database.");
   return env.DATABASE_URL_UNPOOLED;
 }
 

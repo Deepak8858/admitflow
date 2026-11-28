@@ -43,6 +43,7 @@ COPY --from=production-dependencies --chown=node:node /app/node_modules ./node_m
 COPY --from=service-build --chown=node:node /app/dist ./dist
 COPY --from=service-build --chown=node:node /app/drizzle ./drizzle
 COPY --chown=node:node infra/entrypoint.mjs ./infra/entrypoint.mjs
+COPY --chown=node:node src/lib/runtime-validation.mjs ./src/lib/runtime-validation.mjs
 USER node
 ENTRYPOINT ["node", "infra/entrypoint.mjs"]
 CMD ["node", "dist/worker.mjs"]
@@ -54,6 +55,7 @@ COPY --from=web-build --chown=node:node /app/.next/standalone ./
 COPY --from=web-build --chown=node:node /app/.next/static ./.next/static
 COPY --from=web-build --chown=node:node /app/public ./public
 COPY --chown=node:node infra/entrypoint.mjs ./infra/entrypoint.mjs
+COPY --chown=node:node src/lib/runtime-validation.mjs ./src/lib/runtime-validation.mjs
 USER node
 EXPOSE 3000
 ENTRYPOINT ["node", "infra/entrypoint.mjs"]

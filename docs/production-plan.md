@@ -1,5 +1,32 @@
 # AdmitFlow — implemented architecture and release follow-up
 
+## Current roadmap status — 28 November 2026
+
+**Phase 0: verification and configuration foundation — core source implemented; runtime acceptance BLOCKED.** This is not release approval and does not close the known consent, next-action or client-state defects.
+
+Implemented core work:
+
+- Shared dependency-free runtime validation for web, worker and migration roles, used by preflight, readiness and container startup. The role contract covers database URLs, origin/callback, encryption, authenticated TLS Redis, pool limits and canonical intake contact keys.
+- Fail-closed subprocess result handling, bounded general verification stages, disposable fixture homes/caches, busy-port rejection and explicit coverage mapping. Full non-browser verification requires Redis rather than silently losing that integration coverage.
+- Regression coverage for configuration parity/redaction, startup refusal, environment isolation, subprocess failure/timeout handling and staged image packaging. Both final Docker targets package the shared validator.
+
+**Commit scope:** the shared Phase 0 core is separate from the pending marketing/SEO redesign. Feature-specific executive/AdmitFrog runners, profiles and their dependent integration checks remain part of that uncommitted overlay. The core commit must not be interpreted as publishing those features or as validating the complete working tree.
+
+**Evidence available:** Node 24.18.0 syntax-only parsing passed for the 16 changed JavaScript/TypeScript files checked in the working tree, and diff whitespace checks passed. Syntax parsing does not establish TypeScript correctness, a passing test suite, runtime cleanup behavior or container compatibility.
+
+**Blocker:** the registered `AdmitFlowAudit` WSL distribution cannot attach its missing virtual disk; Docker and Podman are unavailable. The required OS-enforced execution isolation is therefore unavailable. No application/infra tests, TypeScript checks, builds, browser suites, container runs, migrations or live-provider operations were executed for this implementation.
+
+To close Phase 0:
+
+1. Restore or provide an isolated environment with external networking denied, isolated loopback fixtures, an empty allowlisted environment, scratch-only writes and explicit resource/time limits. Pre-provision Node 24, Redis and the required browser/toolchain dependencies.
+2. Run the new runner/configuration regressions, `npm run verify`, and `npm run verify:browser` against one recorded source revision; identify any additional focused-profile coverage separately.
+3. Confirm supported-platform child-process cleanup, startup/preflight/readiness parity, browser fixture isolation and both Docker targets. Record every failed, skipped, cancelled or unreached mandatory stage; none may be labelled passed.
+4. Publish the exact source identity and redacted check results. Phase 0 remains open until its mandatory acceptance criteria pass.
+
+**Next implementation priorities:** consent concurrency protection → consistent task/appointment next-action projection and replay → client snapshot ordering and instrumentation → billing-provider lock isolation → bounded data projections and measured worker/mutation optimization. Later phases have not started. Keep tenant authorization, consent/guardian checks and uncertain-operation fences intact throughout.
+
+The remaining inventory below retains its dated historical provenance.
+
 > **19 September 2026 supersession notice:** This inventory retains the 12 September handoff and its historical test counts. Use the dated [README handoff](../README.md) and [verification record](verification.md) for subsequent evidence, including the CSS-zoom fix; those results do not establish validation of later repairs. Shared distinct-student reporting, server-persisted saved-view preferences, payment/access hardening, subscription enforcement and deferred intake are implemented. This documentation refresh is not a new validation run. Current source, the complete [Drizzle journal](../drizzle/meta/_journal.json) and [deployment/recovery runbook](deployment.md) take precedence over historical inventory details. Independent review, credentialed provider/cloud staging, Docker, capacity and restore gates remain open.
 
 Original inventory: 12 September 2026. **The core application and light 12-screen UI are built; local browser QA is now recorded in the README linked above.** The original evidence paragraph below is preserved as history. This document does not certify a deployed or fully production-ready service.

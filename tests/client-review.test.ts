@@ -6,6 +6,7 @@ import { readJsonBody, readJsonResponse } from "../src/lib/client-response";
 import { indexInboxMessages } from "../src/lib/inbox-index";
 import type { Message } from "../src/lib/domain";
 import { verificationEnvironment } from "../scripts/verify.mjs";
+import { withVerificationDirectory } from "../scripts/verification-support.mjs";
 
 const fallback = "The operation could not be completed.";
 test("non-JSON gateway failures retain the HTTP status and stable client fallback", async () => {
@@ -39,18 +40,21 @@ test("inbox indexes preserve draft-only/internal threads and deterministic lates
   assert.equal(indexInboxMessages([message("new", "one", "inbound", "sent", "2026-09-22T00:00:00.000Z")]).latest.get("one")?.id, "new");
 });
 
-test("browser commands use the sanitizer and direct unsanitized config loading fails closed", () => {
+test("browser commands use the sanitizer and direct unsanitized config loading fails closed", async () => {
   const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   assert.equal(pkg.scripts["test:e2e"], "node scripts/verify.mjs --browser");
-  const env = verificationEnvironment({ ...process.env, DATABASE_URL: "postgres://synthetic.invalid/test", OPENAI_API_KEY: "synthetic-test-only" }, readFileSync(new URL("../.env.example", import.meta.url), "utf8"), "fixture-directory");
-  assert.equal(env.DATABASE_URL, ""); assert.equal(env.OPENAI_API_KEY, "");
-  assert.equal(env.ADMITFLOW_BROWSER_ISOLATED, "1");
-  const load = (overrides: Record<string, string | undefined>) => spawnSync(process.execPath, ["--import", "tsx", "-e", "import('./playwright.config.ts')"], { env: { ...env, ...overrides, NODE_ENV: "test" }, encoding: "utf8", timeout: 30000 });
-  assert.equal(load({}).status, 0);
-  for (const overrides of [{ ADMITFLOW_BROWSER_ISOLATED: "" }, { DATABASE_URL: "postgres://synthetic.invalid/test" }, { ADMITFLOW_BROWSER_DB: "" }]) {
-    const result = load(overrides);
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /Run browser tests through/);
-    assert.doesNotMatch(result.stderr, /synthetic\.invalid/);
-  }
+  await withVerificationDirectory("admitflow-config-load-", async directory => {
+    const env = verificationEnvironment({ ...process.env, DATABASE_URL: "postgres://synthetic.invalid/test", OPENAI_API_KEY: "synthetic-test-only" }, readFileSync(new URL("../.env.example", import.meta.url), "utf8"), directory);
+    assert.equal(env.DATABASE_URL, ""); assert.equal(env.OPENAI_API_KEY, "");
+    assert.equal(env.ADMITFLOW_BROWSER_ISOLATED, "1");
+    const load = (overrides: Record<string, string | undefined>) => spawnSync(process.execPath, ["--import", "tsx", "-e", "import('./playwright.config.ts')"], { env: { ...env, ...overrides, NODE_ENV: "test" }, encoding: "utf8", timeout: 30000 });
+    assert.equal(load({}).status, 0);
+    for (const overrides of [{ ADMITFLOW_BROWSER_ISOLATED: "" }, { DATABASE_URL: "postgres://synthetic.invalid/test" }, { ADMITFLOW_BROWSER_DB: "" }]) {
+      const result = load(overrides);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /Run browser tests through/);
+      assert.doesNotMatch(result.stderr, /synthetic\.invalid/);
+    }
+    return 0;
+  });
 });
